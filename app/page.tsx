@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   Video,
@@ -17,10 +17,18 @@ import {
   Home,
   User,
   Briefcase,
-  FileText,
+  MessageCircle,
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { NavBar } from "@/components/ui/tubelight-navbar"
+import AIInteractiveCards from "@/components/ai-interactive-cards"
+
+const navItems = [
+  { name: "Home", url: "/", icon: Home },
+  { name: "Services", url: "#services", icon: Briefcase },
+  { name: "About", url: "/about", icon: User },
+  { name: "Contact", url: "#contact", icon: MessageCircle },
+]
 
 export default function HomePage() {
   const [scrollY, setScrollY] = useState(0)
@@ -28,13 +36,7 @@ export default function HomePage() {
   const [lastScrollY, setLastScrollY] = useState(0)
   const [isVisible, setIsVisible] = useState({})
   const [selectedService, setSelectedService] = useState(null)
-
-  const navItems = [
-    { name: "Home", url: "/", icon: Home },
-    { name: "Services", url: "#services", icon: Briefcase },
-    { name: "About", url: "/about", icon: User },
-    { name: "Contact", url: "#contact", icon: FileText },
-  ]
+  const [showLogoPopup, setShowLogoPopup] = useState(true)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -69,6 +71,13 @@ export default function HomePage() {
     elements.forEach((el) => observer.observe(el))
 
     return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowLogoPopup(false)
+    }, 3000)
+    return () => clearTimeout(timer)
   }, [])
 
   const services = [
@@ -169,27 +178,43 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      {/* Header */}
+      {showLogoPopup && (
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[100] flex items-center justify-center pointer-events-none">
+          <div className="animate-logo-entrance">
+            <img
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Animation%20-%201699530249162-Memz7mDSPj3DXfvmjHxlX7Kf8Og8pQ.gif"
+              alt="AIxelence Logo"
+              className="w-32 h-32 rounded-2xl shadow-2xl animate-pulse-glow"
+            />
+            <div className="text-center mt-4">
+              <h1 className="text-4xl font-bold text-white animate-text-glow">AIxelence</h1>
+              <p className="text-white/80 text-lg mt-2 animate-fade-in-delayed">Intelligent AI Solutions</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <header
         className={`border-b bg-card/80 backdrop-blur-md sticky top-0 z-50 transition-all duration-500 px-4 py-3 ${
           scrollDirection === "down" ? "opacity-0 -translate-y-full" : "opacity-100 translate-y-0"
         }`}
       >
         <div className="flex items-center justify-between max-w-6xl mx-auto">
-          {/* Logo */}
-          <div className="flex items-center space-x-2 animate-fade-in">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center transform hover:rotate-12 transition-transform duration-300 shadow-md">
-              <Bot className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">AIxelence</span>
+          <div className="flex items-center space-x-2 animate-fade-in group cursor-pointer">
+            <img
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Animation%20-%201699530249162-Memz7mDSPj3DXfvmjHxlX7Kf8Og8pQ.gif"
+              alt="AIxelence Logo"
+              className="w-10 h-10 rounded-lg transform hover:rotate-12 hover:scale-125 transition-all duration-500 shadow-lg hover:shadow-2xl hover:shadow-primary/25 ring-2 ring-primary/20 hover:ring-primary/40"
+            />
+            <span className="text-xl font-bold text-foreground group-hover:text-primary transition-colors duration-300 group-hover:scale-105 transform">
+              AIxelence
+            </span>
           </div>
 
-          {/* Centered Tubelight Navigation */}
           <div className="flex-1 flex justify-center">
             <NavBar items={navItems} />
           </div>
 
-          {/* Get Started Button */}
           <Button
             size="sm"
             className="bg-primary hover:bg-primary/90 transform hover:scale-105 transition-all duration-300 hover:shadow-lg"
@@ -200,7 +225,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section */}
       <section className="py-20 px-4 text-center bg-gradient-to-br from-background via-background to-muted/50 relative overflow-hidden">
         <div className="container mx-auto max-w-4xl relative z-10">
           <Badge variant="secondary" className="mb-4 animate-fade-in-up" style={{ animationDelay: "0.1s" }}>
@@ -245,7 +269,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Services Section */}
       <section id="services" className="py-20 px-4" data-animate>
         <div className="container mx-auto max-w-6xl">
           <div
@@ -261,67 +284,14 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {services.map((service, index) => (
-              <Card
-                key={index}
-                className={`group hover:shadow-2xl transition-all duration-500 border-border hover:border-primary/20 transform hover:-translate-y-2 hover:scale-105 relative overflow-hidden ${
-                  isVisible.services ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-                }`}
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <CardHeader>
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
-                    <service.icon className="w-6 h-6 text-primary transition-all duration-300 group-hover:scale-110" />
-                  </div>
-                  <CardTitle className="text-xl text-foreground group-hover:text-primary transition-colors duration-300">
-                    {service.title}
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground leading-relaxed">
-                    {service.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="relative h-20 overflow-hidden mb-4">
-                    <div className="absolute inset-0 opacity-100 group-hover:opacity-0 transition-opacity duration-300">
-                      <div className="space-y-2">
-                        {service.features.slice(0, 3).map((feature, featureIndex) => (
-                          <div key={featureIndex} className="flex items-center text-sm text-muted-foreground">
-                            <div className="w-1.5 h-1.5 bg-primary rounded-full mr-3" />
-                            {feature}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
-                      <div className="flex gap-2 animate-scroll-horizontal whitespace-nowrap">
-                        {[...service.features, ...service.features].map((feature, featureIndex) => (
-                          <span
-                            key={featureIndex}
-                            className="inline-block text-xs bg-primary/10 text-primary px-3 py-1 rounded-full flex-shrink-0"
-                          >
-                            {feature}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    className="w-full group-hover:bg-primary/10 group-hover:text-primary transition-all duration-300"
-                    onClick={() => handleLearnMore(service)}
-                  >
-                    Learn More
-                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+          <div
+            className={`transition-all duration-1000 ${isVisible.services ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+          >
+            <AIInteractiveCards onLearnMore={handleLearnMore} />
           </div>
         </div>
       </section>
 
-      {/* About Section */}
       <section id="about" className="py-20 px-4 bg-muted/30 relative overflow-hidden" data-animate>
         <div
           className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent"
@@ -358,7 +328,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
       <section id="testimonials" className="py-20 px-4" data-animate>
         <div className="container mx-auto max-w-6xl">
           <div
@@ -404,7 +373,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Contact Section */}
       <section id="contact" className="py-20 px-4 bg-muted/30" data-animate>
         <div
           className={`container mx-auto max-w-4xl transition-all duration-1000 ${isVisible.contact ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
@@ -448,7 +416,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="bg-card border-t py-12 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="grid md:grid-cols-4 gap-8">
@@ -547,7 +514,6 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* Modal for service details */}
       {selectedService && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-card rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto border border-border shadow-2xl">
@@ -610,6 +576,44 @@ export default function HomePage() {
           0% { transform: translateX(0); }
           100% { transform: translateX(-100%); }
         }
+
+        @keyframes logo-entrance {
+          0% { 
+            opacity: 0; 
+            transform: scale(0.3) rotate(-180deg); 
+          }
+          50% { 
+            opacity: 1; 
+            transform: scale(1.2) rotate(0deg); 
+          }
+          100% { 
+            opacity: 1; 
+            transform: scale(1) rotate(0deg); 
+          }
+        }
+
+        @keyframes pulse-glow {
+          0%, 100% { 
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.3); 
+          }
+          50% { 
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.8), 0 0 60px rgba(59, 130, 246, 0.5); 
+          }
+        }
+
+        @keyframes text-glow {
+          0%, 100% { 
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); 
+          }
+          50% { 
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(59, 130, 246, 0.5); 
+          }
+        }
+
+        @keyframes fade-in-delayed {
+          0% { opacity: 0; transform: translateY(10px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
         
         .animate-fade-in {
           animation: fade-in 0.8s ease-out forwards;
@@ -627,6 +631,23 @@ export default function HomePage() {
         
         .animate-scroll-horizontal {
           animation: scroll-horizontal 20s linear infinite;
+        }
+
+        .animate-logo-entrance {
+          animation: logo-entrance 2s ease-out forwards;
+        }
+
+        .animate-pulse-glow {
+          animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .animate-text-glow {
+          animation: text-glow 2s ease-in-out infinite;
+        }
+
+        .animate-fade-in-delayed {
+          animation: fade-in-delayed 1s ease-out 1s forwards;
+          opacity: 0;
         }
       `}</style>
     </div>
